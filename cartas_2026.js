@@ -14,6 +14,24 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "21.11.2026",
+      "carta": "57 - Ose - El Colgado (XII)",
+      "nota": "La mayoría de las veces es mejor mirar las cosas desde otro punto de vista para no bloquearte o evitar el peso de la situación y/o consecuencia.",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "20.11.2026",
+      "carta": "19 - Saleos - 02 de espadas",
+      "nota": "Tengo que ser versátil en el día a día. Las pequeñas decisiones al final son las más importantes.",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "19.11.2026",
+      "carta": "20 - Purson - 03 de espadas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
       "fecha": "18.11.2026",
       "carta": "54 - Murmur - La Emperatriz (III)",
       "nota": "",
