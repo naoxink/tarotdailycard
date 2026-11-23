@@ -14,6 +14,18 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "23.11.2026",
+      "carta": "41 - Focalor - 06 de pentáculos",
+      "nota": "Toca ser generoso en todo lo que pueda. Hay que recordar que todos tenemos crisis y podemos salir de ellas mejor si alguien nos apoya.",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "22.11.2026",
+      "carta": "50 - Furcas - El Ermitaño (IX)",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
       "fecha": "21.11.2026",
       "carta": "57 - Ose - El Colgado (XII)",
       "nota": "La mayoría de las veces es mejor mirar las cosas desde otro punto de vista para no bloquearte o evitar el peso de la situación y/o consecuencia.",
