@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ars Goetia · Los setenta y dos espíritus</title>
+<meta name="description" content="Guía ilustrada de los 72 espíritus de la Ars Goetia (Lemegeton Clavicula Salomonis): sellos, aspecto, rango, legiones y poderes.">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <a class="marca" href="#indice">
+    <span class="marca-t">ARS GOETIA</span>
+    <span class="marca-s">Los setenta y dos espíritus del <i>Lemegeton Clavicula Salomonis</i></span>
+  </a>
+  <nav class="menu" aria-label="Principal">
+    <a href="#indice" data-nav="indice">Índice</a>
+    <a href="#introduccion" data-nav="introduccion">Introducción</a>
+    <a href="#jerarquia" data-nav="jerarquia">Jerarquía</a>
+    <a href="#fuentes" data-nav="fuentes">Fuentes</a>
+  </nav>
+</header>
+
+<main id="contenido">
+
+  <!-- ÍNDICE -->
+  <section class="vista" id="v-indice">
+    <div class="barra">
+      <label class="buscador">
+        <span class="sr">Buscar</span>
+        <input id="q" type="search" placeholder="Buscar por nombre, poder o ámbito…" autocomplete="off">
+      </label>
+      <div class="chips" id="chips" role="group" aria-label="Filtrar por rango"></div>
+    </div>
+    <p class="cuenta" id="cuenta" aria-live="polite"></p>
+    <ol class="rejilla" id="rejilla"></ol>
+  </section>
+
+  <!-- INTRODUCCIÓN -->
+  <section class="vista texto" id="v-introduccion" hidden>
+    <h1>Introducción</h1>
+    <p>La <b>Ars Goetia</b> (del griego <i>goēteía</i>, «arte de la goecia») es el primero de los cinco libros que componen el <i>Lemegeton Clavicula Salomonis</i>, la «Llave menor de Salomón», un grimorio anónimo compilado en Inglaterra hacia mediados del siglo XVII a partir de materiales más antiguos. Describe <b>setenta y dos espíritus</b> —llamados también demonios, daimones o ángeles caídos— con su nombre, rango, número de legiones, aspecto, oficio y <b>sello</b> (sigilo), junto con las instrucciones para su evocación: el círculo mágico, el triángulo de la manifestación, el hexagrama y el pentáculo de Salomón, el anillo mágico y las conjuraciones.</p>
+    <h2>La leyenda de la vasija de bronce</h2>
+    <p>El texto atribuye la obra al rey Salomón, quien habría encerrado a los setenta y dos espíritus, con sus legiones, en una vasija de bronce sellada con su anillo y la habría arrojado a un profundo lago de Babilonia. Los babilonios, creyendo que contenía un tesoro, la rompieron, y los espíritus quedaron libres. La atribución a Salomón es, casi con certeza, pseudoepigráfica: es un recurso habitual de la literatura mágica medieval y renacentista.</p>
+    <h2>Los cinco libros del Lemegeton</h2>
+    <p><b>1. Ars Goetia</b> (los 72 espíritus de esta guía) · <b>2. Ars Theurgia-Goetia</b> (espíritus aéreos y de los puntos cardinales) · <b>3. Ars Paulina</b> (ángeles de las horas del día y de la noche y de los grados del zodiaco) · <b>4. Ars Almadel</b> (invocación de ángeles de las cuatro altitudes) · <b>5. Ars Notoria</b> (oraciones para obtener conocimiento). Los manuscritos más importantes se conservan en el Museo Británico (colección Sloane).</p>
+    <h2>Fuentes y tradición textual</h2>
+    <p>La lista de la Goetia deriva en buena parte de la <i>Pseudomonarchia Daemonum</i> de Johann Weyer (apéndice de <i>De praestigiis daemonum</i>, 1563; versión ampliada de 1577), que enumera 69 demonios. De ellos, solo <b>Pruflas</b> no figura en la Goetia, mientras que esta incorpora cuatro espíritus ausentes en Weyer: <b>Vassago, Seere, Dantalion y Andromalius</b>. La edición moderna más difundida es la de S. L. MacGregor Mathers con comentarios de Aleister Crowley (1904), y la edición crítica de Joseph H. Peterson (2001). Los grabados clásicos proceden del <i>Dictionnaire Infernal</i> de Collin de Plancy (ilustrado por Louis Le Breton, 1863).</p>
+  </section>
+
+  <!-- JERARQUÍA -->
+  <section class="vista texto" id="v-jerarquia" hidden>
+    <h1>Jerarquía y términos</h1>
+    <p>El grimorio ordena a los espíritus por <b>rango</b>, de modo que la corte infernal imita una jerarquía feudal. Cada uno manda un número variable de <b>legiones</b> (la tradición posterior cifra una legión en 6.666 espíritus). En total, los setenta y dos suman <b id="tot-leg"></b> legiones. Los textos nombran además a cuatro reyes de los puntos cardinales (Amaymon, Corson, Ziminiar y Goap), cuya asignación a cada dirección varía según la fuente; algunos espíritus actúan bajo su autoridad.</p>
+    <div class="tabla-wrap"><table class="tabla" id="tabla-rangos">
+      <thead><tr><th>Rango</th><th>N.º</th><th>Espíritus (por orden de aparición)</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="nota"><i>Nota:</i> se clasifica a cada espíritu por su primer rango; varios llevan dos (por ejemplo, Vine es «Rey y Conde» y Zagan «Rey y Presidente»).</p>
+    <h2>Los órdenes angélicos</h2>
+    <p>Algunos espíritus recuerdan haber pertenecido, antes de su caída, a un orden de la jerarquía celestial: <b>Virtudes, Dominaciones, Potestades, Tronos y Ángeles</b>. Varios afirman, además, que esperan regresar al <b>Séptimo Trono</b> tras 1.000 o 1.200 años (Marchosias, Phenex, Amy y Focalor), aunque el texto sugiere que esa esperanza es vana.</p>
+    <h2>Cómo leer cada ficha</h2>
+    <p>Cada ficha incluye el <b>sello</b> tal como aparece en la edición de 1904, una <b>ilustración</b> moderna del aspecto descrito, los datos del grimorio (rango, legiones, orden) y varios bloques de texto: <b>Aspecto</b>, <b>Oficio y poderes</b>, <b>Notas</b> y <b>Correspondencias modernas</b>. Estas últimas (ángel del <i>Shem HaMephorash</i>, decanato zodiacal y planeta regente) <b>no figuran en el texto del siglo XVII</b>: proceden de tablas de la tradición ocultista posterior, que reparte los espíritus en 36 decanatos (los 36 primeros como diurnos y los 36 últimos como nocturnos) y los empareja uno a uno con los 72 ángeles cabalísticos. Las variantes de grafía de los nombres son numerosas y se indican bajo el nombre principal.</p>
+  </section>
+
+  <!-- FUENTES -->
+  <section class="vista texto" id="v-fuentes" hidden>
+    <h1>Fuentes, créditos y aviso</h1>
+    <h2>Textos de referencia</h2>
+    <ul>
+      <li><i>The Goetia: The Lesser Key of Solomon the King</i>, trad. S. L. MacGregor Mathers, ed. Aleister Crowley (1904; texto en dominio público; reedición Weiser, 1995).</li>
+      <li>Joseph H. Peterson, <i>The Lesser Key of Solomon</i> (Weiser, 2001), edición crítica a partir de los manuscritos del Museo Británico.</li>
+      <li>Johann Weyer, <i>Pseudomonarchia Daemonum</i> (1577).</li>
+      <li>Jacques Collin de Plancy, <i>Dictionnaire Infernal</i> (1863, grabados de Louis Le Breton).</li>
+    </ul>
+    <h2>Imágenes</h2>
+    <p><b>Sellos:</b> vectorizaciones fieles de los sellos de la edición de Mathers y Crowley (1904), publicadas en el repositorio <i>kvgrimorium/ars-goetia-svg-sigils</i> (GitHub) bajo licencia CC0; los diseños originales son de dominio público.</p>
+    <p><b>Ilustraciones:</b> imágenes modernas del repositorio <i>Tabirly/ars-goetia</i> (GitHub), recreaciones artísticas basadas en las descripciones del grimorio y en el <i>Dictionnaire Infernal</i>, no ilustraciones históricas. <b>Ese repositorio no declara una licencia de uso:</b> antes de publicarlas en una web abierta conviene pedir permiso a su autor o sustituirlas (basta con reemplazar los archivos de <code>img/ilustraciones/</code>).</p>
+    <p><b>Tipografía:</b> Crimson Text (SIL Open Font License).</p>
+    <h2>Aviso</h2>
+    <p>Esta guía es informativa y de carácter histórico y cultural sobre un texto de magia ceremonial. Los datos de rango, legiones, aspecto y oficio resumen el contenido del grimorio; las variantes entre manuscritos y ediciones son frecuentes, de modo que algunas cifras y atribuciones pueden diferir según la fuente. Las correspondencias astrológicas y angélicas son convenciones modernas.</p>
+  </section>
+
+  <!-- FICHA (se rellena por JS) -->
+  <article class="vista" id="v-ficha" hidden></article>
+
+</main>
+
+<footer class="pie">
+  <p>Ars Goetia · guía de referencia · Sellos: Mathers &amp; Crowley (1904), CC0 · <a href="../">← Tarot Log</a></p>
+</footer>
+
+<noscript><p class="aviso-js">Esta página necesita JavaScript para mostrar las fichas.</p></noscript>
+<script src="data/espiritus.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

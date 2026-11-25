@@ -733,3 +733,10 @@ input, select, textarea { font-size: 16px !important; }
 .estado-subida { display: block; font-size: 0.7rem; color: var(--text-muted); }
 .pendiente-item.subido .estado-subida { color: #4ade80; }
 .pendientes-box > .volver-btn + .volver-btn { margin-top: 6px; }
+
+.enlace-goetia {
+  display: block; text-align: center; padding: 1.5rem 0 1rem;
+  font-size: .75rem; letter-spacing: .08em;
+  color: inherit; opacity: .35; text-decoration: none;
+}
+.enlace-goetia:hover, .enlace-goetia:focus-visible { opacity: .9; }
