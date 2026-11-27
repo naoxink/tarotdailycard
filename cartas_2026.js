@@ -14,6 +14,30 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "27.11.2026",
+      "carta": "18 - Bathin - 10 de pentáculos",
+      "nota": "A veces la herencia se convierte en carga. Hay que saber obtenerla y llevarla con cabeza.",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "26.11.2026",
+      "carta": "8 - Barbatos - 09 de espadas",
+      "nota": "Mostrar claramente cuando uno está equivocado. El asumir las acciones nos permite avanzar y no cargar con estas.",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "25.11.2026",
+      "carta": "29 - Astaroth - Rey de pentáculos",
+      "nota": "Tengo experiencia y conocimiento para manejar las situaciones que se me presenten. Debo confiar más en mi capacidad. También debo ser capaz de “venderme” mejor.",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "24.11.2026",
+      "carta": "74 - El Recipiente - As de copas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
       "fecha": "23.11.2026",
       "carta": "41 - Focalor - 06 de pentáculos",
       "nota": "Toca ser generoso en todo lo que pueda. Hay que recordar que todos tenemos crisis y podemos salir de ellas mejor si alguien nos apoya.",
