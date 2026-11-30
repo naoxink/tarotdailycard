@@ -288,6 +288,13 @@ createApp({
     // ============================================================
     // DIARIO
     // ============================================================
+    // "4 - Gamigin - Reina de pentáculos" -> { num, nombre, carta } (solo mazo Goetia)
+    const partirGoetia = (item) => {
+      if (!(item.mazo || '').toLowerCase().includes('goetia')) return null;
+      const m = item.carta.match(/^(\d+)\s*-\s*(.+?)\s*-\s*(.+)$/);
+      return m ? { num: m[1], nombre: m[2], carta: m[3] } : null;
+    };
+
     const filtroDiarioTexto = ref('');
     const filtroDiarioPalo = ref('');
     const filtroCartaActiva = ref(null);
@@ -1099,6 +1106,7 @@ createApp({
 
       sugerenciaGoetia, aplicarSugerenciaGoetia, esCartaUsable, usarEnFormulario,
       numSinSubir, numYaSubidos, yaSubido, limpiarSubidos,
+      registrosAgrupados, toggleHistorial, partirGoetia, verEnDiario, ultimosTresMeses,
     };
   }
 }).mount('#app');

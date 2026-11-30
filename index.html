@@ -53,10 +53,16 @@
         </div>
 
         <div class="hoy-card" :class="{vacia: !registroHoy}">
-          <span class="label">Hoy · {{ hoyString }}</span>
+          <div class="entry-head">
+            <span class="label">Hoy · {{ hoyString }}</span>
+            <span class="mazo-tag" v-if="registroHoy && registroHoy.mazo">{{ registroHoy.mazo }}</span>
+          </div>
           <template v-if="registroHoy">
-            <span class="special-name">{{ registroHoy.carta }}</span>
-            <span class="mazo-tag" v-if="registroHoy.mazo">{{ registroHoy.mazo }}</span>
+            <span class="goetia-id" v-if="partirGoetia(registroHoy)">
+              <span class="goetia-num">{{ partirGoetia(registroHoy).num }}</span>
+              <span class="goetia-nombre">{{ partirGoetia(registroHoy).nombre }}</span>
+            </span>
+            <span class="special-name">{{ partirGoetia(registroHoy) ? partirGoetia(registroHoy).carta : registroHoy.carta }}</span>
             <span class="note" v-if="registroHoy.nota">{{ registroHoy.nota }}</span>
           </template>
           <template v-else>
@@ -110,10 +116,21 @@
         <details class="mes-log" v-for="grupo in registrosAgrupados" :key="grupo.clave" :open="grupo.esPrimero">
           <summary class="month-divider">{{ grupo.nombre }} <span class="count-badge">{{ grupo.items.length }}</span></summary>
           <div class="entry" v-for="item in grupo.items" :key="item.fecha" :class="{today: item.fecha===hoyString}">
-            <span class="date">{{ item.fecha }}</span>
-            <span class="card">{{ item.carta }} <span class="historial-button" title="Ver coincidencias pasadas" @click="toggleHistorial(item.carta)">👁</span></span>
-            <span class="mazo-tag" v-if="item.mazo">{{ item.mazo }}</span>
-            <p class="note">{{ item.nota || 'Sin nota' }}</p>
+            <div class="entry-head">
+              <span class="date">{{ item.fecha }}</span>
+              <span class="mazo-tag" v-if="item.mazo">{{ item.mazo }}</span>
+            </div>
+            <div class="entry-carta">
+              <div class="card-bloque">
+                <span class="goetia-id" v-if="partirGoetia(item)">
+                  <span class="goetia-num">{{ partirGoetia(item).num }}</span>
+                  <span class="goetia-nombre">{{ partirGoetia(item).nombre }}</span>
+                </span>
+                <span class="card">{{ partirGoetia(item) ? partirGoetia(item).carta : item.carta }}</span>
+              </div>
+              <span class="historial-button" title="Ver coincidencias pasadas" @click="toggleHistorial(item.carta)">👁</span>
+            </div>
+            <p class="note" :class="{vacia: !item.nota}">{{ item.nota || 'Sin nota' }}</p>
           </div>
         </details>
 
