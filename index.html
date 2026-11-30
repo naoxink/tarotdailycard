@@ -97,25 +97,64 @@
           </div>
         </details>
 
-        <div class="grid-mini-calendars">
-          <div class="mini-calendar" v-for="mes in ultimosTresMeses" :key="mes.clave">
-            <div class="mini-calendar-titulo">{{ mes.nombre }} {{ mes.anio }}</div>
-            <div class="calendar-grid">
-              <div class="calendar-dow" v-for="d in ['L','M','X','J','V','S','D']" :key="d">{{ d }}</div>
-              <div v-for="(c, idx) in mes.dias" :key="idx"
-                   class="calendar-cell"
-                   :class="{'vacio-celda': !c, 'con-carta': c && !c.vacio, 'hoy': c && c.esHoy}"
-                   :style="c && !c.vacio ? {background: colorPalo(c.palo)} : {}"
-                   :title="c && !c.vacio ? (c.carta + (c.nota ? ' · ' + c.nota : '')) : ''">
-                {{ c ? c.dia : '' }}
-              </div>
+        <div class="calendario">
+          <div class="calendario-cabecera">
+            <button class="icon-btn" :disabled="!puedeRetroceder" @click="cambiarMes(-1)" aria-label="Mes anterior">‹</button>
+            <button class="calendario-titulo" @click="irAMesActual" title="Volver al mes actual">{{ mesCalendario.nombre }} {{ mesCalendario.anio }}</button>
+            <button class="icon-btn" :disabled="!puedeAvanzar" @click="cambiarMes(1)" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="calendar-grid">
+            <div class="calendar-dow" v-for="d in ['L','M','X','J','V','S','D']" :key="d">{{ d }}</div>
+            <template v-for="(c, idx) in mesCalendario.dias" :key="idx">
+              <div v-if="!c" class="calendar-cell vacio-celda"></div>
+              <button v-else type="button" class="calendar-cell"
+                      :class="{'con-carta': !c.vacio, 'hoy': c.esHoy, 'sel': diaSeleccionado === c.fecha}"
+                      :style="!c.vacio ? {background: colorPalo(c.palo)} : {}"
+                      :disabled="c.vacio"
+                      @click="seleccionarDia(c)">{{ c.dia }}</button>
+            </template>
+          </div>
+
+          <div class="entry dia-detalle" v-if="detalleDia">
+            <div class="entry-head">
+              <span class="date">{{ detalleDia.fecha }}</span>
+              <span class="mazo-tag" v-if="detalleDia.mazo">{{ detalleDia.mazo }}</span>
             </div>
+            <div class="card-bloque">
+              <span class="goetia-id" v-if="partirGoetia(detalleDia)">
+                <span class="goetia-num">{{ partirGoetia(detalleDia).num }}</span>
+                <span class="goetia-nombre">{{ partirGoetia(detalleDia).nombre }}</span>
+              </span>
+              <span class="card">{{ partirGoetia(detalleDia) ? partirGoetia(detalleDia).carta : detalleDia.carta }}</span>
+            </div>
+            <p class="note" :class="{vacia: !detalleDia.nota}">{{ detalleDia.nota || 'Sin nota' }}</p>
           </div>
         </div>
 
+        <section class="resumen-reciente" v-if="resumenReciente.total">
+          <div class="mini-calendar-titulo">
+            Últimos {{ resumenReciente.dias }} días
+            <span class="count-badge">{{ resumenReciente.total }} cartas</span>
+          </div>
+          <div class="resumen-barra" role="img" aria-label="Reparto de palos">
+            <span v-for="s in resumenReciente.segmentos" :key="s.palo"
+                  :style="{ width: s.pct + '%', background: s.color }"></span>
+          </div>
+          <div class="resumen-leyenda">
+            <span v-for="s in resumenReciente.segmentos" :key="s.palo">
+              <i :style="{ background: s.color }"></i>{{ s.palo }} {{ s.n }}
+            </span>
+          </div>
+          <ul class="resumen-lista">
+            <li v-for="(it, i) in resumenReciente.items" :key="i">
+              <span class="resumen-icono">{{ it.icono }}</span>{{ it.texto }}
+            </li>
+          </ul>
+        </section>
+
         <details class="mes-log" v-for="grupo in registrosAgrupados" :key="grupo.clave" :open="grupo.esPrimero">
           <summary class="month-divider">{{ grupo.nombre }} <span class="count-badge">{{ grupo.items.length }}</span></summary>
-          <div class="entry" v-for="item in grupo.items" :key="item.fecha" :class="{today: item.fecha===hoyString}">
+          <div class="entry" v-for="item in grupo.items" :key="item.fecha + item.carta" :class="{today: item.fecha===hoyString}">
             <div class="entry-head">
               <span class="date">{{ item.fecha }}</span>
               <span class="mazo-tag" v-if="item.mazo">{{ item.mazo }}</span>
@@ -128,7 +167,10 @@
                 </span>
                 <span class="card">{{ partirGoetia(item) ? partirGoetia(item).carta : item.carta }}</span>
               </div>
-              <span class="historial-button" title="Ver coincidencias pasadas" @click="toggleHistorial(item.carta)">👁</span>
+              <button v-if="vecesCarta(item) > 1" type="button" class="repite-badge"
+                :class="{activa: esFiltroActivo(item)}"
+                :aria-label="'Esta carta ha salido ' + vecesCarta(item) + ' veces. Pulsa para ver todas.'"
+                @click="toggleHistorial(item)">×{{ vecesCarta(item) }}</button>
             </div>
             <p class="note" :class="{vacia: !item.nota}">{{ item.nota || 'Sin nota' }}</p>
           </div>
@@ -360,6 +402,8 @@
       <a class="enlace-goetia" href="goetia/">Goetia</a>
 
     </main>
+    <div class="toast" v-if="toast" :class="toast.tipo" role="status">{{ toast.texto }}</div>
+
   </div>
 </div>
 

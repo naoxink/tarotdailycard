@@ -68,7 +68,16 @@ createApp({
     const mesActualStr = String(hoy.getMonth() + 1).padStart(2, '0');
     const hoyString = String(hoy.getDate()).padStart(2, '0') + '.' + mesActualStr + '.' + anioActual;
 
-    // ---------- Fusionar pendientes guardados en localStorage ----------
+    // ---------- Aviso breve (toast) ----------
+    const toast = ref(null);
+    let toastTimer = null;
+    const avisar = (texto, tipo = 'ok') => {
+      toast.value = { texto, tipo };
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.value = null; }, 2600);
+    };
+
+    // ---------- Registros: repo (cartas_2026.js) + pendientes de este dispositivo ----------
     const CLAVE_PENDIENTES_REGISTROS = 'tarotlog_pendientes_registros';
     const CLAVE_ULTIMO_MAZO = 'tarotlog_ultimo_mazo';
     const MAZOS_BASE = [
@@ -83,207 +92,42 @@ createApp({
       try { return JSON.parse(localStorage.getItem(CLAVE_PENDIENTES_REGISTROS) || '[]'); }
       catch (e) { return []; }
     };
-
-    // Identifica una entrada por fecha + carta
-    const clavePend = (r) => `${r.fecha}|${(r.carta || '').trim().toLowerCase()}`;
-
-    // `registros` todavía solo contiene lo que viene del repo (cartas_2026.js)
-    const clavesRepo = new Set(registros.map(clavePend));
-    const yaSubido = (r) => clavesRepo.has(clavePend(r));
-
-    const pendientesRegistrosIniciales = leerPendientesRegistros();
-    const pendientesNuevos = pendientesRegistrosIniciales.filter(r => !yaSubido(r));
-    const numSinSubir = pendientesNuevos.length;
-    const numYaSubidos = pendientesRegistrosIniciales.length - numSinSubir;
-
-    // Solo se fusionan los que NO están ya en el repo (evita duplicados)
-    if (pendientesNuevos.length) {
-      registros.push(...pendientesNuevos);
-      registros.sort((a, b) => parseFecha(b.fecha) - parseFecha(a.fecha));
-    }
-
-    const mazosConocidos = [...new Set([...MAZOS_BASE, ...registros.map(r => r.mazo).filter(Boolean)])];
-
-    // `registros` y `especiales` vienen de cartas.js / cartas_2026.js (scope global, no cambian tras cargar)
-    const entradasTotales = registros.length;
-
-    const contadorCartas = registros.reduce((acc, item) => {
-      acc[item.carta] = (acc[item.carta] || 0) + 1;
-      return acc;
-    }, {});
-    const cartasDistintas = Object.keys(contadorCartas).length;
-    const maxRepeticiones = registros.length ? Math.max(...Object.values(contadorCartas)) : 0;
-    const cartasFrecuentes = registros.length
-      ? Object.entries(contadorCartas).filter(([, c]) => c === maxRepeticiones).map(([c]) => c)
-      : ['N/A'];
-
-    const getMostRepeated = (counts) => {
-      const entries = Object.entries(counts);
-      if (!entries.length) return 'N/A';
-      const max = Math.max(...entries.map(([, c]) => c));
-      return entries.filter(([, c]) => c === max).map(([s]) => s).join(', ') + ` (${max})`;
+    const guardarPendientes = (lista) => {
+      try { localStorage.setItem(CLAVE_PENDIENTES_REGISTROS, JSON.stringify(lista)); }
+      catch (e) { avisar('No se pudo guardar en este dispositivo', 'error'); }
     };
 
-    const suitCount = registros.reduce((acc, item) => {
-      const s = getSuitFromCarta(item.carta);
-      acc[s] = (acc[s] || 0) + 1;
-      return acc;
-    }, {});
-    const paloFrecuente = getMostRepeated(suitCount);
+    const clavePend = (r) => `${r.fecha}|${(r.carta || '').trim().toLowerCase()}`;
+    const clavesRepo = new Set(registros.map(clavePend)); // `registros` = solo lo del repo
+    const yaSubido = (r) => clavesRepo.has(clavePend(r));
 
-    const racha = (() => {
+    const pendientesRegistros = ref(leerPendientesRegistros());
+    const numSinSubir = computed(() => pendientesRegistros.value.filter(r => !yaSubido(r)).length);
+    const numYaSubidos = computed(() => pendientesRegistros.value.length - numSinSubir.value);
+
+    const todosRegistros = computed(() =>
+      [...registros, ...pendientesRegistros.value.filter(r => !yaSubido(r))]
+        .sort((a, b) => parseFecha(b.fecha) - parseFecha(a.fecha))
+    );
+
+    const mazosConocidos = computed(() =>
+      [...new Set([...MAZOS_BASE, ...todosRegistros.value.map(r => r.mazo).filter(Boolean)])]
+    );
+
+    const racha = computed(() => {
       const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const fechas = new Set(registros.map(r => {
+      const fechas = new Set(todosRegistros.value.map(r => {
         const [d, m, y] = r.fecha.split('.');
         return `${y}-${m}-${d}`;
       }));
-      let cursor = new Date();
+      const cursor = new Date();
       if (!fechas.has(fmt(cursor))) cursor.setDate(cursor.getDate() - 1);
       let n = 0;
-      while (fechas.has(fmt(cursor))) {
-        n++;
-        cursor.setDate(cursor.getDate() - 1);
-      }
+      while (fechas.has(fmt(cursor))) { n++; cursor.setDate(cursor.getDate() - 1); }
       return n;
-    })();
+    });
 
-    const registradoHoy = registros.some(r => r.fecha === hoyString);
-    const registroHoy = registros.find(r => r.fecha === hoyString) || null;
-
-    const ultimasEntradas = registros.slice(0, 5);
-
-    // ---------- Gráfica de palos del mes (opcional: ya no se pinta en ninguna vista) ----------
-    const graficaPalosMesHtml = (() => {
-      const registrosMes = registros.filter(item => {
-        const [, m, y] = item.fecha.split('.').map(Number);
-        return y === anioActual && m === hoy.getMonth() + 1;
-      });
-      const counts = registrosMes.reduce((acc, item) => {
-        const s = getSuitFromCarta(item.carta);
-        acc[s] = (acc[s] || 0) + 1;
-        return acc;
-      }, {});
-      const total = Object.values(counts).reduce((s, c) => s + c, 0);
-      let html = '<div class="chart-title">Distribución de palos este mes</div>';
-      if (!total) {
-        html += '<p class="fallback-message">No hay datos para este mes.</p>';
-        return html;
-      }
-      palos.forEach(suit => {
-        const count = counts[suit] || 0;
-        const percent = total > 0 ? Math.round((count / total) * 100) : 0;
-        const barWidth = percent === 0 ? '1px' : `${percent}%`;
-        const barColor = percent === 0 ? 'var(--accent-glow)' : 'var(--accent)';
-        html += `
-          <div class="chart-bar">
-            <span class="chart-label">${suit}</span>
-            <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${barWidth};background:${barColor}"></div></div>
-            <span class="chart-percent">${percent}%</span>
-          </div>`;
-      });
-      return html;
-    })();
-
-    // ---------- Gráfica de tendencia anual (opcional: ya no se pinta en ninguna vista) ----------
-    const graficaAnualHtml = (() => {
-      const registrosAnio = registros.filter(item => {
-        const [, , y] = item.fecha.split('.').map(Number);
-        return y === anioActual;
-      });
-      if (registrosAnio.length === 0) {
-        return '<div class="chart-title">Tendencia anual (% mensual)</div><p class="fallback-message">Aún no hay registros este año.</p>';
-      }
-
-      const mesActual = hoy.getMonth();
-      const mesesDelAnio = Array.from({ length: 12 }, () => ({
-        Espadas: 0, Bastos: 0, Copas: 0, "Pentáculos": 0, "Arcanos mayores": 0, total: 0
-      }));
-
-      registrosAnio.forEach(item => {
-        const [, mes] = item.fecha.split('.').map(Number);
-        const idx = mes - 1;
-        const suit = getSuitFromCarta(item.carta);
-        mesesDelAnio[idx][suit]++;
-        mesesDelAnio[idx].total++;
-      });
-
-      const width = 700, height = 240;
-      const paddingLeft = 42, paddingRight = 16, paddingTop = 16, paddingBottom = 32;
-      const chartWidth = width - paddingLeft - paddingRight;
-      const chartHeight = height - paddingTop - paddingBottom;
-
-      const coloresPalos = {
-        Bastos: "#a34e36", "Pentáculos": "#d4af37", Espadas: "#5f7d95",
-        Copas: "#3a9fb7", "Arcanos mayores": "#a855f7"
-      };
-
-      const lineasPuntos = { Espadas: [], Bastos: [], Copas: [], "Pentáculos": [], "Arcanos mayores": [] };
-
-      mesesDelAnio.forEach((mes, idx) => {
-        if (idx > mesActual) {
-          for (const p in lineasPuntos) lineasPuntos[p].push(null);
-          return;
-        }
-        const x = paddingLeft + (idx / 11) * chartWidth;
-        for (const palo in lineasPuntos) {
-          if (mes.total === 0) { lineasPuntos[palo].push(null); continue; }
-          const porcentaje = (mes[palo] / mes.total) * 100;
-          const y = paddingTop + chartHeight - (porcentaje / 100) * chartHeight;
-          lineasPuntos[palo].push({ x, y });
-        }
-      });
-
-      function crearPathSuave(puntos) {
-        let d = '', segmento = [];
-        function dibujarSegmento(seg) {
-          if (seg.length === 0) return;
-          if (seg.length === 1) { d += `M ${seg[0].x} ${seg[0].y}`; return; }
-          d += `M ${seg[0].x} ${seg[0].y}`;
-          for (let i = 1; i < seg.length; i++) {
-            const p0 = seg[i - 1], p1 = seg[i];
-            const cx = (p0.x + p1.x) / 2;
-            d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
-          }
-        }
-        puntos.forEach(p => { if (p) segmento.push(p); else { dibujarSegmento(segmento); segmento = []; } });
-        dibujarSegmento(segmento);
-        return d;
-      }
-
-      let svg = `<svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;display:block;">`;
-
-      for (let i = 0; i <= 4; i++) {
-        const porcentaje = i * 25;
-        const y = paddingTop + chartHeight - (porcentaje / 100) * chartHeight;
-        svg += `<line x1="${paddingLeft}" y1="${y}" x2="${width - paddingRight}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="4,4"/>
-          <text x="${paddingLeft - 8}" y="${y + 4}" font-size="10" text-anchor="end" fill="#9aa5c0">${porcentaje}%</text>`;
-      }
-
-      for (const palo in lineasPuntos) {
-        const d = crearPathSuave(lineasPuntos[palo]);
-        if (!d) continue;
-        svg += `<path d="${d}" fill="none" stroke="${coloresPalos[palo]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-        lineasPuntos[palo].forEach(p => {
-          if (!p) return;
-          svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="${coloresPalos[palo]}"/>`;
-        });
-      }
-
-      const nombresCortos = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-      nombresCortos.forEach((nombre, idx) => {
-        const x = paddingLeft + (idx / 11) * chartWidth;
-        svg += `<text x="${x}" y="${height - paddingBottom + 18}" font-size="10" text-anchor="middle" fill="#9aa5c0">${nombre}</text>`;
-      });
-      svg += `</svg>`;
-
-      let leyenda = '<div class="chart-legend">';
-      for (const palo in coloresPalos) {
-        leyenda += `<div class="legend-item"><span class="legend-color" style="background:${coloresPalos[palo]}"></span><span class="legend-text">${palo}</span></div>`;
-      }
-      leyenda += '</div>';
-
-      return `<div class="chart-title">Tendencia anual (% mensual)</div>${svg}${leyenda}`;
-    })();
+    const registroHoy = computed(() => todosRegistros.value.find(r => r.fecha === hoyString) || null);
 
     // ============================================================
     // DIARIO
@@ -297,14 +141,29 @@ createApp({
 
     const filtroDiarioTexto = ref('');
     const filtroDiarioPalo = ref('');
-    const filtroCartaActiva = ref(null);
+    const filtroCartaActiva = ref(null); // nombre de carta sin prefijo Goetia
+
+    // "18 - Bathin - 10 de pentáculos" -> "10 de pentáculos"
+    const nombreCarta = (item) => {
+      const g = partirGoetia(item);
+      return (g ? g.carta : item.carta).trim();
+    };
+    const claveCarta = (item) => nombreCarta(item).toLowerCase();
+
+    const conteoCartas = computed(() => {
+      const m = new Map();
+      todosRegistros.value.forEach(r => { const k = claveCarta(r); m.set(k, (m.get(k) || 0) + 1); });
+      return m;
+    });
+    const vecesCarta = (item) => conteoCartas.value.get(claveCarta(item)) || 1;
+    const esFiltroActivo = (item) => !!filtroCartaActiva.value && filtroCartaActiva.value.toLowerCase() === claveCarta(item);
 
     const registrosFiltrados = computed(() => {
       if (filtroCartaActiva.value) {
         const objetivo = filtroCartaActiva.value.toLowerCase();
-        return registros.filter(r => r.carta.trim().toLowerCase() === objetivo);
+        return todosRegistros.value.filter(r => claveCarta(r) === objetivo);
       }
-      return registros.filter(r => {
+      return todosRegistros.value.filter(r => {
         const texto = (r.carta + ' ' + r.nota + ' ' + (r.mazo || '')).toLowerCase();
         const coincideTexto = !filtroDiarioTexto.value || texto.includes(filtroDiarioTexto.value.toLowerCase());
         const coincidePalo = !filtroDiarioPalo.value || getSuitFromCarta(r.carta) === filtroDiarioPalo.value;
@@ -329,53 +188,113 @@ createApp({
       return grupos;
     });
 
-    const toggleHistorial = (carta) => {
-      const limpio = carta.trim();
-      filtroCartaActiva.value = (filtroCartaActiva.value && filtroCartaActiva.value.toLowerCase() === limpio.toLowerCase())
-        ? null : limpio;
+    const toggleHistorial = (item) => {
+      const nombre = nombreCarta(item);
+      filtroCartaActiva.value = esFiltroActivo(item) ? null : nombre;
     };
 
-    const verEnDiario = (carta) => {
-      irA('diario');
-      filtroCartaActiva.value = carta.trim();
-    };
+    // ---------- Calendario navegable ----------
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const mesActualFecha = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    const mesVisible = ref({ anio: hoy.getFullYear(), mes: hoy.getMonth() });
+    const diaSeleccionado = ref(null); // "dd.mm.aaaa"
 
-    // Mini calendario: últimos 3 meses (el actual queda el último del array = más a la derecha)
     const generarMesCalendario = (anio, mesIdx) => {
       const diasEnMes = new Date(anio, mesIdx + 1, 0).getDate();
       const primerDiaSemana = (new Date(anio, mesIdx, 1).getDay() + 6) % 7; // lunes=0
       const mapaPorDia = {};
-
-      registros.forEach(r => {
+      todosRegistros.value.forEach(r => {
         const [d, m, y] = r.fecha.split('.').map(Number);
         if (y === anio && m === mesIdx + 1) mapaPorDia[d] = r;
       });
 
       const celdas = [];
       for (let i = 0; i < primerDiaSemana; i++) celdas.push(null);
-
       for (let d = 1; d <= diasEnMes; d++) {
         const reg = mapaPorDia[d];
         const esHoy = anio === hoy.getFullYear() && mesIdx === hoy.getMonth() && d === hoy.getDate();
+        const fecha = `${pad2(d)}.${pad2(mesIdx + 1)}.${anio}`;
         celdas.push(reg
-          ? { dia: d, carta: reg.carta, nota: reg.nota, palo: getSuitFromCarta(reg.carta), esHoy }
-          : { dia: d, vacio: true, esHoy });
+          ? { dia: d, fecha, palo: getSuitFromCarta(reg.carta), esHoy }
+          : { dia: d, fecha, vacio: true, esHoy });
       }
-
-      const fechaRef = new Date(anio, mesIdx, 1);
-      const nombreMes = fechaRef.toLocaleDateString('es-ES', { month: 'long' });
-      const nombreCapitalizado = nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1);
-
-      return { clave: `${anio}-${mesIdx}`, nombre: nombreCapitalizado, anio, dias: celdas };
+      const nombreMes = new Date(anio, mesIdx, 1).toLocaleDateString('es-ES', { month: 'long' });
+      return { nombre: nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1), anio, dias: celdas };
     };
 
-    const ultimosTresMeses = computed(() => {
-      const meses = [];
-      for (let i = 2; i >= 0; i--) {
-        const ref = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
-        meses.push(generarMesCalendario(ref.getFullYear(), ref.getMonth()));
+    const mesCalendario = computed(() => generarMesCalendario(mesVisible.value.anio, mesVisible.value.mes));
+
+    const primerMes = computed(() => {
+      const l = todosRegistros.value;
+      if (!l.length) return null;
+      const d = parseFecha(l[l.length - 1].fecha); // la lista va de más reciente a más antigua
+      return new Date(d.getFullYear(), d.getMonth(), 1);
+    });
+    const puedeRetroceder = computed(() =>
+      !primerMes.value || new Date(mesVisible.value.anio, mesVisible.value.mes - 1, 1) >= primerMes.value);
+    const puedeAvanzar = computed(() =>
+      new Date(mesVisible.value.anio, mesVisible.value.mes + 1, 1) <= mesActualFecha);
+
+    const cambiarMes = (delta) => {
+      const f = new Date(mesVisible.value.anio, mesVisible.value.mes + delta, 1);
+      if (f > mesActualFecha || (primerMes.value && f < primerMes.value)) return;
+      mesVisible.value = { anio: f.getFullYear(), mes: f.getMonth() };
+      diaSeleccionado.value = null;
+    };
+    const irAMesActual = () => {
+      mesVisible.value = { anio: hoy.getFullYear(), mes: hoy.getMonth() };
+      diaSeleccionado.value = null;
+    };
+    const seleccionarDia = (c) => {
+      if (c.vacio) return;
+      diaSeleccionado.value = diaSeleccionado.value === c.fecha ? null : c.fecha;
+    };
+    const detalleDia = computed(() =>
+      diaSeleccionado.value ? (todosRegistros.value.find(r => r.fecha === diaSeleccionado.value) || null) : null);
+
+    // ---------- Resumen de los últimos 30 días ----------
+    const DIAS_RESUMEN = 30;
+
+    const resumenReciente = computed(() => {
+      const limite = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (DIAS_RESUMEN - 1));
+      const recientes = todosRegistros.value.filter(r => parseFecha(r.fecha) >= limite);
+      const total = recientes.length;
+      if (!total) return { total: 0, dias: DIAS_RESUMEN, segmentos: [], items: [] };
+
+      const porPalo = Object.fromEntries(palos.map(p => [p, 0]));
+      const repetidas = new Map();
+      recientes.forEach(r => {
+        porPalo[getSuitFromCarta(r.carta)]++;
+        const nombre = nombreCarta(r);
+        const k = nombre.toLowerCase();
+        const e = repetidas.get(k) || { nombre, n: 0 };
+        e.n++;
+        repetidas.set(k, e);
+      });
+
+      const items = [];
+
+      const rep = [...repetidas.values()].filter(e => e.n >= 2).sort((a, b) => b.n - a.n).slice(0, 3);
+      if (rep.length) items.push({ icono: '🔁', texto: 'Se repite: ' + rep.map(e => `${e.nombre} ×${e.n}`).join(' · ') });
+
+      const [paloTop, nTop] = Object.entries(porPalo).sort((a, b) => b[1] - a[1])[0];
+      const pctTop = Math.round(nTop / total * 100);
+      const umbral = paloTop === 'Arcanos mayores' ? 40 : 35;
+      if (total >= 8 && nTop >= 4 && pctTop >= umbral) {
+        items.push({ icono: '🔥', texto: `Predominio de ${paloTop.toLowerCase()}: ${nTop} de ${total} (${pctTop}%)` });
       }
-      return meses;
+
+      if (total >= 12) {
+        const ausentes = palos.filter(p => porPalo[p] === 0);
+        if (ausentes.length) items.push({ icono: '🕳️', texto: `Sin ${ausentes.map(p => p.toLowerCase()).join(' ni ')} en este periodo` });
+      }
+
+      if (!items.length) items.push({ icono: '⚖️', texto: 'Todo bastante repartido, nada destaca.' });
+
+      const segmentos = palos.filter(p => porPalo[p] > 0)
+        .map(p => ({ palo: p, n: porPalo[p], pct: porPalo[p] / total * 100, color: colorPalo(p) }));
+
+      return { total, dias: DIAS_RESUMEN, segmentos, items };
     });
 
     // ============================================================
@@ -834,11 +753,10 @@ createApp({
     // ============================================================
     // AÑADIR (formulario + localStorage + exportación)
     // ============================================================
-    const pendientesRegistros = ref(pendientesRegistrosIniciales);
 
     const hoyISO = `${hoy.getFullYear()}-${mesActualStr}-${String(hoy.getDate()).padStart(2, '0')}`;
 
-    const mazoPorDefecto = leerUltimoMazo() || (registros.find(r => r.mazo) || {}).mazo || '';
+    const mazoPorDefecto = leerUltimoMazo() || (todosRegistros.value.find(r => r.mazo) || {}).mazo || '';
     const formRegistro = ref({ fecha: hoyISO, carta: '', nota: '', mazo: mazoPorDefecto });
 
     // --- Ayuda Goetia: sugerencia por número + rellenar desde el glosario ---
@@ -922,31 +840,48 @@ createApp({
     };
 
     const guardarRegistro = () => {
-      if (!formRegistro.value.carta.trim()) { alert('Indica la carta.'); return; }
+      if (!formRegistro.value.carta.trim()) { avisar('Indica la carta.', 'error'); return; }
       const [y, m, d] = formRegistro.value.fecha.split('-');
       const mazo = formRegistro.value.mazo.trim();
       const nuevo = { fecha: `${d}.${m}.${y}`, carta: formRegistro.value.carta.trim(), nota: formRegistro.value.nota.trim() };
       if (mazo) nuevo.mazo = mazo;
       try { localStorage.setItem(CLAVE_ULTIMO_MAZO, mazo); } catch (e) {}
-      const actuales = leerPendientesRegistros();
-      actuales.push(nuevo);
-      localStorage.setItem(CLAVE_PENDIENTES_REGISTROS, JSON.stringify(actuales));
-      location.reload();
+
+      pendientesRegistros.value.push(nuevo);
+      guardarPendientes(pendientesRegistros.value);
+
+      formRegistro.value = { fecha: hoyISO, carta: '', nota: '', mazo };
+      mesVisible.value = { anio: Number(y), mes: Number(m) - 1 }; // el calendario salta al mes guardado
+      diaSeleccionado.value = nuevo.fecha;
+      avisar('Carta guardada ✔');
+      irA('diario');
+      window.scrollTo({ top: 0 });
     };
 
     const borrarPendienteRegistro = (idx) => {
-      const actuales = leerPendientesRegistros();
-      actuales.splice(idx, 1);
-      localStorage.setItem(CLAVE_PENDIENTES_REGISTROS, JSON.stringify(actuales));
-      location.reload();
+      if (editandoIdx.value !== null) cancelarEdicionPendiente();
+      pendientesRegistros.value.splice(idx, 1);
+      guardarPendientes(pendientesRegistros.value);
+      avisar('Registro borrado');
     };
 
     const limpiarSubidos = () => {
-      if (!numYaSubidos) return;
-      if (!confirm(`¿Quitar de este dispositivo ${numYaSubidos} registro(s) que ya están en el repositorio?`)) return;
-      const restantes = leerPendientesRegistros().filter(r => !yaSubido(r));
-      localStorage.setItem(CLAVE_PENDIENTES_REGISTROS, JSON.stringify(restantes));
-      location.reload();
+      const n = numYaSubidos.value;
+      if (!n) return;
+      if (!confirm(`¿Quitar de este dispositivo ${n} registro(s) que ya están en el repositorio?`)) return;
+      cancelarEdicionPendiente();
+      pendientesRegistros.value = pendientesRegistros.value.filter(r => !yaSubido(r));
+      guardarPendientes(pendientesRegistros.value);
+      avisar('Limpieza hecha');
+    };
+
+    const guardarEdicionPendiente = () => {
+      const idx = editandoIdx.value;
+      if (idx === null || !pendientesRegistros.value[idx]) { cancelarEdicionPendiente(); return; }
+      pendientesRegistros.value[idx].nota = notaEditada.value.trim();
+      guardarPendientes(pendientesRegistros.value);
+      cancelarEdicionPendiente();
+      avisar('Nota actualizada');
     };
 
     // --- Editar nota de un pendiente ---
@@ -961,15 +896,6 @@ createApp({
     const cancelarEdicionPendiente = () => {
       editandoIdx.value = null;
       notaEditada.value = '';
-    };
-
-    const guardarEdicionPendiente = () => {
-      const actuales = leerPendientesRegistros();
-      const idx = editandoIdx.value;
-      if (idx === null || !actuales[idx]) { cancelarEdicionPendiente(); return; }
-      actuales[idx].nota = notaEditada.value.trim();
-      localStorage.setItem(CLAVE_PENDIENTES_REGISTROS, JSON.stringify(actuales));
-      location.reload(); // igual que guardar/borrar: refresca diario, calendario y exportación
     };
 
     // --- Exportar (copiar al portapapeles + mostrar texto) ---
@@ -1008,7 +934,7 @@ createApp({
 
     const exportarRegistros = () => {
       const sinSubir = pendientesRegistros.value.filter(r => !yaSubido(r));
-      if (!sinSubir.length) { alert('No hay registros pendientes de subir.'); return; }
+      if (!sinSubir.length) { avisar('No hay registros pendientes de subir.', 'error'); return; }
 
       // Más recientes primero, igual que en cartas_2026.js
       const ordenados = [...sinSubir]
@@ -1042,9 +968,9 @@ createApp({
       if (q.length < 2) return [];
       const resultados = [];
 
-      registros.forEach(r => {
+      todosRegistros.value.forEach(r => {
         if ((r.carta + ' ' + r.nota + ' ' + (r.mazo || '')).toLowerCase().includes(q)) {
-          resultados.push({ key: 'd-' + r.fecha, tipo: 'Diario', texto: `${r.fecha} · ${r.carta}`, vista: 'diario', carta: r.carta });
+          resultados.push({ key: 'd-' + r.fecha, tipo: 'Diario', texto: `${r.fecha} · ${r.carta}`, vista: 'diario', carta: nombreCarta(r) });
         }
       });
 
@@ -1080,13 +1006,13 @@ createApp({
     return {
       vista, irA, vistaInicial,
       anioActual, mesActualStr, nombresMeses, hoyString, palos, colorPalo, obtenerClaseBadge,
-
-      especiales, entradasTotales, cartasDistintas, cartasFrecuentes, maxRepeticiones,
-      paloFrecuente, racha, registradoHoy, registroHoy, ultimasEntradas,
-      graficaPalosMesHtml, graficaAnualHtml,
+      especiales, racha, registroHoy,
 
       filtroDiarioTexto, filtroDiarioPalo, filtroCartaActiva,
-      registrosAgrupados, toggleHistorial, verEnDiario, ultimosTresMeses,
+      registrosAgrupados, toggleHistorial, vecesCarta, esFiltroActivo, partirGoetia,
+      mesCalendario, puedeRetroceder, puedeAvanzar, cambiarMes, irAMesActual,
+      diaSeleccionado, seleccionarDia, detalleDia,
+      resumenReciente, toast,
 
       busquedaGlobal, mostrarBusqueda, onBlurBusqueda, resultadosBusqueda, irAResultado,
 
@@ -1106,7 +1032,6 @@ createApp({
 
       sugerenciaGoetia, aplicarSugerenciaGoetia, esCartaUsable, usarEnFormulario,
       numSinSubir, numYaSubidos, yaSubido, limpiarSubidos,
-      registrosAgrupados, toggleHistorial, partirGoetia, verEnDiario, ultimosTresMeses,
     };
   }
 }).mount('#app');
