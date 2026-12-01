@@ -14,6 +14,30 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "01.12.2026",
+      "carta": "78 - Lucifer - El Diablo (XV)",
+      "nota": "Empiezo el mes de navidades bastante rebelde. Tengo que seguir a mi naturaleza de humano, disfrutar de lo mundano pero con mesura. Recuerda que no hay obligación de servir a nadie.",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "30.11.2026",
+      "carta": "74 - El Recipiente - As de copas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "29.11.2026",
+      "carta": "44 - Shax - Reina de espadas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "28.11.2026",
+      "carta": "4 - Gamigin - Reina de pentáculos",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
       "fecha": "27.11.2026",
       "carta": "18 - Bathin - 10 de pentáculos",
       "nota": "A veces la herencia se convierte en carga. Hay que saber obtenerla y llevarla con cabeza.",
