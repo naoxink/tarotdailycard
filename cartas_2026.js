@@ -14,6 +14,24 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "04.12.2026",
+      "carta": "12 - Sitri - Reina de copas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "03.12.2026",
+      "carta": "72 - Andromalius - El Mago (I)",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "02.12.2026",
+      "carta": "7 - Amon - 08 de espadas",
+      "nota": "En ocasiones puedo sentirme “acorralado” por mis propios pensamientos o bien a causa de una mala comunicación. Tengo que aclarar mi mente antes de actuar o hablar.",
+      "mazo": "Goetia"
+    },
+    {
       "fecha": "01.12.2026",
       "carta": "78 - Lucifer - El Diablo (XV)",
       "nota": "Empiezo el mes de navidades bastante rebelde. Tengo que seguir a mi naturaleza de humano, disfrutar de lo mundano pero con mesura. Recuerda que no hay obligación de servir a nadie.",
