@@ -14,6 +14,24 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "07.12.2026",
+      "carta": "46 - Bifrons - 02 de copas",
+      "nota": "Unión familiar en este caso.",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "06.12.2026",
+      "carta": "21 - Marax - 04 de espadas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "05.12.2026",
+      "carta": "67 - Amduscias - 05 de espadas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
       "fecha": "04.12.2026",
       "carta": "12 - Sitri - Reina de copas",
       "nota": "",
