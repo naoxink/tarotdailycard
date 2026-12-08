@@ -14,6 +14,12 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "08.12.2026",
+      "carta": "48 - Haagenti - 04 de copas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
       "fecha": "07.12.2026",
       "carta": "46 - Bifrons - 02 de copas",
       "nota": "Unión familiar en este caso.",
