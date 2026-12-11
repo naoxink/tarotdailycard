@@ -14,6 +14,24 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "11.12.2026",
+      "carta": "56 - Gemory - La Muerte (XIII)",
+      "nota": "Necesito acabar con este estrés que llevo encima, transformarlo en algo útil.",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "10.12.2026",
+      "carta": "Sota de espadas",
+      "nota": "",
+      "mazo": "Night Sun Tarot"
+    },
+    {
+      "fecha": "09.12.2026",
+      "carta": "El juicio (XX)",
+      "nota": "",
+      "mazo": "Lost Hollow Tarot"
+    },
+    {
       "fecha": "08.12.2026",
       "carta": "48 - Haagenti - 04 de copas",
       "nota": "",
