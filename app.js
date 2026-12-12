@@ -82,7 +82,7 @@ createApp({
     const CLAVE_ULTIMO_MAZO = 'tarotlog_ultimo_mazo';
     const MAZOS_BASE = [
       'El gran tarot esotérico', 'Lost Hollow Tarot', 'Maravilla Tarot',
-      'Night Sun Tarot', 'Pagan Otherworlds', 'Tarot del Toro', 'Goetia'
+      'Night Sun Tarot', 'Pagan Otherworlds', 'Tarot del Toro', 'Goetia', 'Golden Dawn'
     ];
     const leerUltimoMazo = () => {
       try { return localStorage.getItem(CLAVE_ULTIMO_MAZO) || ''; }
