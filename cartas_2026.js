@@ -14,6 +14,24 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "14.12.2026",
+      "carta": "Princesa de copas",
+      "nota": "Amabilidad ante todo. Tratar con dulzura a los que la merecen y valor ante las provocaciones.",
+      "mazo": "Golden Dawn"
+    },
+    {
+      "fecha": "13.12.2026",
+      "carta": "56 - Gemory - La Muerte (XIII)",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "12.12.2026",
+      "carta": "34 - Furfur - Sota de copas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
       "fecha": "11.12.2026",
       "carta": "56 - Gemory - La Muerte (XIII)",
       "nota": "Necesito acabar con este estrés que llevo encima, transformarlo en algo útil.",
