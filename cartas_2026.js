@@ -14,6 +14,18 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "16.12.2026",
+      "carta": "VI de bastos",
+      "nota": "Un triunfo después del esfuerzo invertido. A disfrutarlo.",
+      "mazo": "Golden Dawn"
+    },
+    {
+      "fecha": "15.12.2026",
+      "carta": "VI de espadas",
+      "nota": "",
+      "mazo": "Golden Dawn"
+    },
+    {
       "fecha": "14.12.2026",
       "carta": "Princesa de copas",
       "nota": "Amabilidad ante todo. Tratar con dulzura a los que la merecen y valor ante las provocaciones.",
