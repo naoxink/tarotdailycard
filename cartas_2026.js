@@ -14,6 +14,12 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "17.12.2026",
+      "carta": "Princesa de bastos",
+      "nota": "Deseo, pasión y vigor. Energía juvenil.",
+      "mazo": "Golden Dawn"
+    },
+    {
       "fecha": "16.12.2026",
       "carta": "VI de bastos",
       "nota": "Un triunfo después del esfuerzo invertido. A disfrutarlo.",
