@@ -14,6 +14,30 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "22.12.2026",
+      "carta": "As de espadas",
+      "nota": "Mente clara y comunicación. Cuidado con ser demasiado cortante.",
+      "mazo": "Golden Dawn"
+    },
+    {
+      "fecha": "21.12.2026",
+      "carta": "VIII de copas",
+      "nota": "Pérdida de interés. Retirada.",
+      "mazo": "Golden Dawn"
+    },
+    {
+      "fecha": "19.12.2026",
+      "carta": "VI de espadas",
+      "nota": "",
+      "mazo": "Golden Dawn"
+    },
+    {
+      "fecha": "18.12.2026",
+      "carta": "VI de espadas",
+      "nota": "",
+      "mazo": "Golden Dawn"
+    },
+    {
       "fecha": "17.12.2026",
       "carta": "Princesa de bastos",
       "nota": "Deseo, pasión y vigor. Energía juvenil.",
