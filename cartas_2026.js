@@ -14,6 +14,18 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "25.12.2026",
+      "carta": "VII de bastos",
+      "nota": "",
+      "mazo": "Golden Dawn"
+    },
+    {
+      "fecha": "23.12.2026",
+      "carta": "Los enamorados (VI)",
+      "nota": "",
+      "mazo": "Golden Dawn"
+    },
+    {
       "fecha": "22.12.2026",
       "carta": "As de espadas",
       "nota": "Mente clara y comunicación. Cuidado con ser demasiado cortante.",
