@@ -14,6 +14,24 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "28.12.2026",
+      "carta": "40 - Raum - 05 de pentáculos",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "27.12.2026",
+      "carta": "VIII de copas",
+      "nota": "",
+      "mazo": "Golden Dawn"
+    },
+    {
+      "fecha": "26.12.2026",
+      "carta": "III de pentáculos",
+      "nota": "",
+      "mazo": "Golden Dawn"
+    },
+    {
       "fecha": "25.12.2026",
       "carta": "VII de bastos",
       "nota": "",
