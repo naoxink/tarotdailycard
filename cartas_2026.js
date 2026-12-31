@@ -14,6 +14,24 @@ window.TAROT_YEAR_DATA[2026] = {
 
   "registros": [
     {
+      "fecha": "31.12.2026",
+      "carta": "8 - Barbatos - 09 de espadas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "30.12.2026",
+      "carta": "25 - Glasya Labolas - 08 de bastos",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
+      "fecha": "29.12.2026",
+      "carta": "23 - Aim - 06 de copas",
+      "nota": "",
+      "mazo": "Goetia"
+    },
+    {
       "fecha": "28.12.2026",
       "carta": "40 - Raum - 05 de pentáculos",
       "nota": "",
