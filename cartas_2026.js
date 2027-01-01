@@ -5,10 +5,6 @@ window.TAROT_YEAR_DATA[2026] = {
     "año": {
       "carta": "VI de copas",
       "nota": "No hay que tomarse todo demasiado en serio."
-    },
-    "semana": {
-      "carta": "",
-      "nota": ""
     }
   },
 
