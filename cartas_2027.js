@@ -5,6 +5,10 @@ window.TAROT_YEAR_DATA[2027] = {
     "año": {
       "carta": "66 - Cimeies - El carro (VII)",
       "nota": ""
+    },
+    "semana": {
+      "carta": "",
+      "nota": ""
     }
   },
 
